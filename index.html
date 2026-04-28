@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grove — Focus Pomodoro</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%B2%3C/text%3E%3C/svg%3E" />
+</head>
+<body data-theme="forest">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-emoji" id="brand-emoji">🌲</span>
+      <span class="brand-name">Grove</span>
+    </div>
+    <div class="stats">
+      <div class="stat" title="Level">
+        <span class="stat-icon">⭐</span>
+        <span>Lv <b id="stat-level">1</b></span>
+      </div>
+      <div class="stat" title="XP">
+        <span class="stat-icon">✨</span>
+        <span><b id="stat-xp">0</b> XP</span>
+      </div>
+      <div class="stat" title="Streak">
+        <span class="stat-icon">🔥</span>
+        <span><b id="stat-streak">0</b>d</span>
+      </div>
+      <div class="stat" title="Total pomodoros">
+        <span class="stat-icon">🍅</span>
+        <span><b id="stat-total">0</b></span>
+      </div>
+    </div>
+    <div class="theme-switch" role="tablist" aria-label="Theme">
+      <button class="theme-btn active" data-theme="forest" title="Forest">🌲</button>
+      <button class="theme-btn" data-theme="ocean" title="Ocean">🌊</button>
+      <button class="theme-btn" data-theme="island" title="Island">🏝️</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: Timer + controls -->
+    <section class="panel timer-panel">
+      <div class="phase-tabs">
+        <button class="phase-btn active" data-phase="work">Focus</button>
+        <button class="phase-btn" data-phase="break">Break</button>
+      </div>
+
+      <div class="timer-ring">
+        <svg viewBox="0 0 200 200" class="ring">
+          <circle cx="100" cy="100" r="90" class="ring-bg" />
+          <circle cx="100" cy="100" r="90" class="ring-fg" id="ring-fg" />
+        </svg>
+        <div class="timer-text">
+          <div class="time" id="time-display">45:00</div>
+          <div class="phase-label" id="phase-label">Focus</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btn-start" class="btn btn-primary">Start</button>
+        <button id="btn-pause" class="btn" disabled>Pause</button>
+        <button id="btn-reset" class="btn">Reset</button>
+        <button id="btn-skip" class="btn btn-ghost" title="Skip phase">Skip ⏭</button>
+      </div>
+
+      <details class="settings">
+        <summary>⚙️ Customize cycle</summary>
+        <div class="settings-grid">
+          <label>
+            Focus (min)
+            <input type="number" id="set-work" min="1" max="180" value="45" />
+          </label>
+          <label>
+            Break (min)
+            <input type="number" id="set-break" min="1" max="60" value="15" />
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="set-sound" checked />
+            Sound on finish
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="set-notify" />
+            Browser notifications
+          </label>
+        </div>
+      </details>
+
+      <div class="current-task">
+        <label for="current-note">What are you focusing on?</label>
+        <input id="current-note" type="text" placeholder="e.g., Draft Q3 report intro…" maxlength="120" />
+      </div>
+    </section>
+
+    <!-- RIGHT: Garden, timeline, notes -->
+    <section class="panel side-panel">
+      <div class="card garden-card">
+        <div class="card-head">
+          <h3 id="garden-title">Your Forest</h3>
+          <span class="muted" id="garden-count">0 trees today</span>
+        </div>
+        <div class="garden" id="garden" aria-label="Visual garden of completed pomodoros"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Today's Timeline</h3>
+          <span class="muted" id="timeline-date"></span>
+        </div>
+        <div class="timeline" id="timeline">
+          <div class="timeline-empty">No sessions yet today. Plant your first 🌱</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Daily Note</h3>
+          <span class="muted" id="daily-saved">saved</span>
+        </div>
+        <textarea id="daily-note" placeholder="How's the day going? Wins, blockers, intentions…"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Achievements</h3>
+        </div>
+        <div class="achievements" id="achievements"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: ask for note when pomodoro completes -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2 id="modal-title">🎉 Pomodoro complete!</h2>
+      <p class="muted">You earned <b>+1 XP</b>. What did you accomplish?</p>
+      <textarea id="modal-note" placeholder="A quick reflection on this session…" rows="3"></textarea>
+      <div class="modal-actions">
+        <button id="modal-skip" class="btn btn-ghost">Skip</button>
+        <button id="modal-save" class="btn btn-primary">Plant 🌱</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden audio element for completion chime -->
+  <audio id="chime" preload="auto">
+    <source src="data:audio/wav;base64,UklGRrYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZIAAAB/f3+AhouQk5SVlpiZmZqbmpqYlpOPjIaCfXl0b2pmYl5cWVdVU1JTU1NUVldZW15hY2dqbnJ2en6Cg4eKjY+RkpOTlJOSkY+NioiFgX97d3JuamZjYV9cWlhWVVRTU1NTVFZXWVtdYGNlaWxvc3Z6foGEhomMjpCRkpOSkpGOjImHhIB8eHRwbGdjYF1bWVdVVFNT" type="audio/wav" />
+  </audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
